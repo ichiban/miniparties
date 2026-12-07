@@ -27,15 +27,17 @@
   {{end}}
   <script>
   // Celebrate each call once, even when another player's action re-renders the card.
+  // htmx runs this script before it removes the previous view, so look only inside this view.
   (() => {
+    const view = document.currentScript.closest(".bingo");
     const call = "{{len $g.Drawn}}";
     if (window.bingoCelebrated === call) {
-      document.querySelectorAll(".bingo-banner").forEach(e => e.remove());
-      document.querySelectorAll(".hit, .got").forEach(e => e.classList.remove("hit", "got"));
+      view.querySelectorAll(".bingo-banner").forEach(e => e.remove());
+      view.querySelectorAll(".hit, .got").forEach(e => e.classList.remove("hit", "got"));
       return;
     }
     window.bingoCelebrated = call;
-    const banner = document.querySelector(".bingo-banner");
+    const banner = view.querySelector(".bingo-banner");
     if (banner) {
       for (let i = 0; i < 40; i++) {
         const c = document.createElement("i");
@@ -45,7 +47,7 @@
         banner.append(c);
       }
       sfx.fanfare();
-    } else if (document.querySelector(".cell.hit")) {
+    } else if (view.querySelector(".cell.hit")) {
       sfx.blip();
     }
   })();
