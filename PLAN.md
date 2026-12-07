@@ -66,8 +66,8 @@ Files: `oldmaid.go`, `games_test.go`
 
 ### Phase 4: Word Wolf
 Files: `wordwolf.go`, `games_test.go`
-- [ ] Needs at least 3 players. One wolf gets the other word of the pair. The discussion runs 3 minutes, or ends early on demand. Then everyone votes, and a single top-voted wolf means the villagers win. A tie means the wolf wins
-- [ ] Verify: a test of vote resolution. Live: 3 players run a full round
+- [x] Needs at least 3 players. One wolf gets the other word of the pair. The discussion runs 3 minutes, or ends early on demand. Then everyone votes, and a single top-voted wolf means the villagers win. A tie means the wolf wins
+- [x] Verify: tests for a majority on the wolf, a tie, the wrong pick, the wolf leaving, and voting during the discussion. Live: 3 players get two distinct words, end the talk early, vote, and the villagers win with both words revealed. Result: 6/6 PASS. Not run live: letting the 3-minute clock expire. Its code path is the same `Voting(now)` check that ending early uses
 
 ## Out of scope (noted, not built)
 - Cleanup of abandoned rooms. A room is deleted only when its last member leaves.

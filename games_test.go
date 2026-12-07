@@ -117,3 +117,52 @@ func TestOldMaidLeaveDealsCards(t *testing.T) {
 		t.Fatalf("cards were lost: before %d after %d, joker in play %v", before, total(), joker)
 	}
 }
+
+func TestWordWolfVote(t *testing.T) {
+	start := func() *WordWolf {
+		g := newWordWolf([]PlayerID{"a", "b", "c", "d"}).(*WordWolf)
+		g.Wolf = "d"
+		act(t, g, "a", "op", "endtalk")
+		return g
+	}
+	vote := func(g *WordWolf, votes ...PlayerID) {
+		for i, p := range []PlayerID{"a", "b", "c", "d"} {
+			if err := act(t, g, p, "op", "vote", "target", string(votes[i])); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	g := start()
+	if act(t, g, "a", "op", "vote", "target", "a") == nil {
+		t.Fatal("self-vote must fail")
+	}
+	vote(g, "d", "d", "d", "a")
+	if g.Winner != "village" {
+		t.Fatalf("wolf with most votes: got %q", g.Winner)
+	}
+
+	g = start()
+	vote(g, "d", "d", "a", "a")
+	if g.Winner != "wolf" {
+		t.Fatalf("a tie lets the wolf escape: got %q", g.Winner)
+	}
+
+	g = start()
+	vote(g, "b", "c", "b", "b")
+	if g.Winner != "wolf" {
+		t.Fatalf("wrong player voted out: got %q", g.Winner)
+	}
+
+	g = start()
+	act(t, g, "a", "op", "vote", "target", "d")
+	g.Leave("d")
+	if !g.Done() || g.Winner != "village" {
+		t.Fatal("the wolf leaving hands the village the win")
+	}
+
+	g = newWordWolf([]PlayerID{"a", "b", "c"}).(*WordWolf)
+	if act(t, g, "a", "op", "vote", "target", "b") == nil {
+		t.Fatal("no voting during the discussion")
+	}
+}

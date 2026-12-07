@@ -59,3 +59,34 @@
   {{if and (gt (len .Hand) 1) (not $g.Done)}}<button hx-post="/r/{{$id}}/act" name="op" value="shuffle">Shuffle my hand</button>{{end}}
 </div>
 {{end}}
+
+{{define "wordwolf"}}{{$id := .R.ID}}{{$r := .R}}{{$g := .G}}{{$me := .Me}}
+<div class="wordwolf">
+  {{if $g.Done}}
+    <p class="result {{$g.Winner}}">{{$g.Reason}}</p>
+    <dl class="words">
+      <dt>Villagers</dt><dd>{{$g.Village}}</dd>
+      <dt>Wolf ({{$r.Name $g.Wolf}})</dt><dd>{{$g.WolfWord}}</dd>
+    </dl>
+    {{with $g.Votes}}
+    <h3>Votes</h3>
+    <ul class="seats">{{range $g.Order}}<li{{if eq . $g.Wolf}} class="loser"{{end}}><span>{{$r.Name .}}</span><span>{{$g.Count .}}</span></li>{{end}}</ul>
+    {{end}}
+  {{else}}
+    <p class="dim">Your word</p>
+    <p class="word">{{.Word}}</p>
+    {{if not .Voting}}
+      <p>Talk about your word without saying it. Who has a different one?</p>
+      <p class="timer">Time left <span data-until="{{ms $g.VoteAt}}"></span></p>
+      <button class="big blue" hx-post="/r/{{$id}}/act" name="op" value="endtalk">Start the vote now</button>
+    {{else}}
+      <h3>Vote: who is the wolf? ({{len $g.Votes}}/{{len $g.Order}} voted)</h3>
+      <ul class="menu">
+      {{range $g.Order}}{{if ne . $me}}
+        <li><button hx-post="/r/{{$id}}/act" hx-vals='{"op":"vote","target":"{{.}}"}'>{{$r.Name .}}{{if eq . $.MyVote}} <em>(your vote)</em>{{end}}</button></li>
+      {{end}}{{end}}
+      </ul>
+    {{end}}
+  {{end}}
+</div>
+{{end}}

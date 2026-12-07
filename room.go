@@ -49,6 +49,7 @@ func loader[T any, PT interface {
 var gameKinds = []gameKind{
 	{Key: "bingo", Title: "Bingo", Blurb: "Mark called numbers. Five in a row wins.", Min: 1, New: newBingo, Load: loader[Bingo]()},
 	{Key: "oldmaid", Title: "Old Maid", Blurb: "Draw, pair, and don't get stuck with the joker.", Min: 2, New: newOldMaid, Load: loader[OldMaid]()},
+	{Key: "wordwolf", Title: "Word Wolf", Blurb: "One of you has a different word. Talk, then vote out the wolf.", Min: 3, New: newWordWolf, Load: loader[WordWolf]()},
 }
 
 func findGame(key string) (gameKind, bool) {

@@ -172,3 +172,18 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
 }
 .card-back::before { display: none; }
 .card-back:hover, .card-back:focus-visible { transform: translateY(-8px); }
+
+/* Word Wolf */
+.wordwolf { max-width: 520px; margin: 0 auto; text-align: center; }
+.wordwolf .menu { text-align: left; display: inline-block; }
+.word {
+  font-size: 22px; color: var(--yellow); margin: 4px 0 16px; padding: 14px;
+  background: rgba(0,0,0,.35); border: 2px dashed #8ea0ff; border-radius: 6px;
+}
+.timer span { color: var(--yellow); font-size: 16px; }
+.result.village { color: #9fe8a8; }
+.result.wolf { color: #ff8a8a; }
+.words { display: grid; grid-template-columns: auto auto; gap: 6px 16px; justify-content: center; text-align: left; }
+.words dt { color: #b8c0ff; }
+.words dd { margin: 0; color: var(--yellow); }
+.wordwolf .seats { text-align: left; }

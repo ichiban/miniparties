@@ -39,3 +39,12 @@ While a game is going on, you can queue the next game.
 ```console
 $ go install github.com/ichiban/miniparties@latest
 ```
+
+## Running
+
+```console
+$ miniparties -addr :8080 -db miniparties.db
+```
+
+Open `http://localhost:8080` and create a room. Phones on the same network can scan the QR code.
+If the guessed address is wrong, for example behind a proxy, set it with `-url https://party.example.com`.
