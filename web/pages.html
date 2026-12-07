@@ -11,6 +11,36 @@
 <header class="logo"><a href="/">MINI<span>PARTIES</span></a></header>
 {{.}}
 <script>
+// Chiptune sound effects, synthesized so there are no audio files. Browsers allow audio only
+// after a user gesture, so the first tap or key press anywhere unlocks it.
+const sfx = (() => {
+  let ctx;
+  const unlock = () => { ctx ??= new AudioContext(); ctx.resume(); };
+  addEventListener("pointerdown", unlock);
+  addEventListener("keydown", unlock);
+  const play = (notes, type = "square") => {
+    if (!ctx || ctx.state !== "running") return;
+    const t0 = ctx.currentTime;
+    for (const [freq, at, len] of notes) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.07, t0 + at);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + at);
+      o.stop(t0 + at + len);
+    }
+  };
+  return {
+    blip: () => play([[1047, 0, .07], [1319, .06, .07], [1568, .12, .16]]),
+    fanfare: () => {
+      play([[523, 0, .14], [659, .14, .14], [784, .28, .14], [1047, .42, .3], [880, .72, .14], [1047, .86, .7]]);
+      play([[131, 0, .4], [196, .42, .3], [262, .86, .7]], "triangle");
+    },
+  };
+})();
+
 // Countdowns tick locally. At zero the page re-fetches its view, so the server settles the deadline.
 setInterval(() => document.querySelectorAll("[data-until]").forEach(e => {
   const left = Math.ceil((e.dataset.until - Date.now()) / 1000);

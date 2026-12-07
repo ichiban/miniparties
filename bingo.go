@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"html/template"
 	"math/rand/v2"
 	"net/url"
@@ -18,7 +17,8 @@ type Bingo struct {
 	Cards   map[PlayerID]*bingoCard
 	Bag     []int // undrawn, already shuffled
 	Drawn   []int
-	Winners []PlayerID
+	Winners []PlayerID       // in the order their lines completed
+	WinCall map[PlayerID]int // how many numbers had been called when each winner's line completed
 	Ended   bool
 }
 
@@ -48,10 +48,10 @@ func (g *Bingo) Leave(p PlayerID) {
 	g.Order = slices.DeleteFunc(g.Order, func(q PlayerID) bool { return q == p })
 	g.Winners = slices.DeleteFunc(g.Winners, func(q PlayerID) bool { return q == p })
 	delete(g.Cards, p)
+	delete(g.WinCall, p)
 }
 
-func (g *Bingo) Act(_ *Room, p PlayerID, f url.Values) error {
-	c := g.Cards[p]
+func (g *Bingo) Act(_ *Room, _ PlayerID, f url.Values) error {
 	switch f.Get("op") {
 	case "draw":
 		if len(g.Bag) == 0 {
@@ -60,19 +60,19 @@ func (g *Bingo) Act(_ *Room, p PlayerID, f url.Values) error {
 		n := g.Bag[0]
 		g.Drawn = append(g.Drawn, n)
 		g.Bag = g.Bag[1:]
-		for _, c := range g.Cards {
+		if g.WinCall == nil {
+			g.WinCall = map[PlayerID]int{}
+		}
+		for _, p := range g.Order {
+			c := g.Cards[p]
 			if i := slices.Index(c.Nums[:], n); i >= 0 {
 				c.Marked[i] = true
+				if !slices.Contains(g.Winners, p) && c.hasLine() {
+					g.Winners = append(g.Winners, p)
+					g.WinCall[p] = len(g.Drawn)
+				}
 			}
 		}
-	case "bingo":
-		if slices.Contains(g.Winners, p) {
-			return nil
-		}
-		if !c.hasLine() {
-			return errors.New("no line yet")
-		}
-		g.Winners = append(g.Winners, p)
 	case "end":
 		g.Ended = true
 	}
@@ -105,9 +105,15 @@ func (g *Bingo) Render(r *Room, p PlayerID) template.HTML {
 	if len(g.Drawn) > 0 {
 		last = g.Drawn[len(g.Drawn)-1]
 	}
+	var fresh []PlayerID // winners on the latest call
+	for _, w := range g.Winners {
+		if g.WinCall[w] == len(g.Drawn) {
+			fresh = append(fresh, w)
+		}
+	}
 	c := g.Cards[p]
 	return render("bingo", map[string]any{
-		"R": r, "G": g, "Card": c, "Last": last, "Won": slices.Contains(g.Winners, p),
-		"HasLine": c.hasLine(), "Hit": last != 0 && slices.Contains(c.Nums[:], last),
+		"R": r, "G": g, "Card": c, "Last": last, "Hit": last != 0 && slices.Contains(c.Nums[:], last),
+		"Fresh": fresh, "YouWon": slices.Contains(fresh, p),
 	})
 }

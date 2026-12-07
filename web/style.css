@@ -156,9 +156,37 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
   0% { opacity: 1; transform: translate(0, 0); }
   100% { opacity: 0; transform: translate(var(--dx), -34px) rotate(180deg); }
 }
-button.big.ready { animation: pulse .8s steps(2) infinite; }
-@keyframes pulse { 50% { background: #fff2a0; } }
-@media (prefers-reduced-motion: reduce) { .cell.hit, .cell.hit::before, .cell.hit::after, button.big.ready, .got { animation: none; } }
+
+/* BINGO! celebration: everyone sees it; it fades on its own */
+.bingo-banner {
+  position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10, 6, 40, .55);
+  animation: banner-out 4s steps(12) forwards;
+}
+.bingo-word { display: flex; gap: 4px; }
+.bingo-word span {
+  font-size: 44px; color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--red), 8px 8px 0 #000;
+  animation: hop .6s steps(4) infinite alternate;
+}
+.bingo-word span:nth-child(2) { animation-delay: .1s; color: #fff; }
+.bingo-word span:nth-child(3) { animation-delay: .2s; color: #9fe8a8; }
+.bingo-word span:nth-child(4) { animation-delay: .3s; color: #8ea0ff; }
+.bingo-word span:nth-child(5) { animation-delay: .4s; color: #ff8a8a; }
+.bingo-word span:nth-child(6) { animation-delay: .5s; }
+.bingo-banner p { font-size: 14px; margin-top: 18px; }
+.bingo-banner.mine p { color: var(--yellow); font-size: 18px; }
+.bingo-banner i {
+  position: absolute; top: -12px; width: 8px; height: 8px;
+  animation: fall 2.4s steps(24) forwards;
+}
+@keyframes hop { to { transform: translateY(-14px); } }
+@keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+@keyframes banner-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .cell.hit, .cell.hit::before, .cell.hit::after, .got, .bingo-word span, .bingo-banner i { animation: none; }
+}
 .ranking { text-align: left; display: inline-block; margin: 0 0 8px; }
 .history { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 9px; }
 .history span { background: rgba(0,0,0,.35); padding: 2px 5px; border-radius: 3px; }

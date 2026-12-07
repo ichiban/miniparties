@@ -25,11 +25,8 @@ func TestBingo(t *testing.T) {
 			t.Fatalf("cell %d = %d is outside its column range", i, n)
 		}
 	}
-	if act(t, g, "a", "op", "bingo") == nil {
-		t.Fatal("bingo without a line must fail")
-	}
 	// Call numbers until a's card has a line; every call marks every card that has it.
-	for !c.hasLine() {
+	for !slices.Contains(g.Winners, "a") {
 		act(t, g, "b", "op", "draw")
 		n := g.Drawn[len(g.Drawn)-1]
 		for _, card := range g.Cards {
@@ -38,8 +35,11 @@ func TestBingo(t *testing.T) {
 			}
 		}
 	}
-	if err := act(t, g, "a", "op", "bingo"); err != nil || g.Winners[0] != "a" || g.Done() {
-		t.Fatalf("row bingo: err=%v winners=%v done=%v", err, g.Winners, g.Done())
+	if !c.hasLine() || g.WinCall["a"] != len(g.Drawn) {
+		t.Fatalf("a was listed as a winner without a line, or on the wrong call: %v", g.WinCall)
+	}
+	if g.Done() != (len(g.Winners) == 2) {
+		t.Fatal("game ends only when everyone has won")
 	}
 	g.Leave("b")
 	if !g.Done() {
