@@ -1,50 +1,154 @@
 # miniparties
 
-A collection of online mini party games.
+A collection of party games that friends in the same place play on their phones.
+One person creates a room, and everyone else scans its QR code to join.
+There is no app to install and no account to create.
 
-## Basics
+## How a party works
 
-Each game shares the basic structure.
+Every game uses the same room and lobby.
 
-### Room
+### Rooms
 
-The first thing you do is to create a *room*.
+1. Open miniparties, enter your name, and select **Create room**.
+2. Show the room's QR code to your friends.
+3. Each friend scans the code, enters a name, and joins.
 
-A room has a QR code.
-If your friend reads the QR code on their phone, they'll join the room.
+The member list updates on every screen as people join and leave.
+Everyone in a room plays the same game.
 
-Everyone in the same room will be playing the same game.
+If you join while a game is in progress, you wait for the next game.
+The member list marks you as **(waiting)**.
 
-Once a game is started, a newly-joined member has to wait for the next game.
+You can select **Leave room** at any time.
+If a game is in progress, you lose your place in that game, and the game continues without you.
+The room closes when its last member leaves.
 
-You can leave the room at any time. You'll lose the ongoing game and the next game will begin without you.
+### Kicking a member
 
-You can kick anyone in the room but if someone other than you and the member you kicked objected in a certain period of time, they'll stay.
+Any member can select **Kick** next to another member's name.
+The other members then have 15 seconds to select **Object!**.
 
-### Game Selection
+- If one member objects, the kick is cancelled and the member stays.
+- If nobody objects within 15 seconds, the member is removed.
+- If no member other than the kicker and the target is in the room, the kick happens at once.
 
-Once everyone is in the room, you can select and start a game.
-While a game is going on, you can queue the next game.
+The kicker and the target cannot object.
+Only one kick vote can run at a time.
+A removed member can join again by scanning the QR code.
+
+### Choosing games
+
+In the lobby, any member can start a game from **Choose a game**.
+A game does not start if the room has fewer members than the game needs.
+
+While a game is in progress, the same menu becomes **Queue a game**.
+Queued games appear under **Up next**.
+When a game ends, any member can select **Next game** to start the first queued game, or **Back to lobby** if the queue is empty.
 
 ## Games
 
+| Game | Players |
+| --- | --- |
+| Bingo | 1 or more |
+| Old Maid | 2 or more |
+| Word Wolf | 3 or more |
+
 ### Bingo
+
+Each player gets a 5 by 5 card.
+The columns are B (1 to 15), I (16 to 30), N (31 to 45), G (46 to 60), and O (61 to 75).
+The center square is free.
+
+- Any player can select **Draw a number** to call the next number.
+- The called number is marked on every card that has it. The cell pops, and a short sound plays.
+- When a call completes a row, a column, or a diagonal on your card, you are listed as a winner. Everyone sees a **BINGO!** banner, and a fanfare plays.
+- Winners are ranked by the call that completed their line. Players who win on the same call are ranked in seat order.
+
+The game ends when every player has won, or when a player selects **End game**.
 
 ### Old Maid
 
+The game uses a 52-card deck plus one joker.
+All cards are dealt, and each player's pairs of equal rank are thrown away automatically.
+
+- On your turn, you draw one face-down card from the next player who still holds cards.
+- If the drawn card makes a pair, the pair is thrown away. The drawn card goes into a random position in your hand.
+- The player you drew from takes the next turn. If that player has no cards left, the next player who still holds cards takes it.
+- When you hold two or more cards, you can select **Shuffle my hand**.
+- A player whose hand is empty is out. Players are ranked in the order they go out.
+
+The last player who holds the joker is the Old Maid and loses.
+If a player leaves, their cards are dealt to the players who still hold cards.
+
 ### Word Wolf
 
+Every player gets a secret word.
+One player, the wolf, gets a different but similar word, for example "Coffee" for the villagers and "Tea" for the wolf.
+Nobody, including the wolf, is told who has the other word.
+
+1. Talk for up to 3 minutes. Describe your word without saying it, and listen for the player whose word does not match. Any player can select **Start the vote now** to end the talk early.
+2. Vote for one other player.
+3. When every player has voted, the result shows the votes and both words.
+
+- If the wolf gets the most votes, with no tie, the villagers win.
+- If another player gets the most votes, or the vote is tied, the wolf wins.
+- If the wolf leaves, the villagers win.
+- If fewer than 2 players remain, the game ends with no winner.
+
+The words are in English.
+
+### Sound
+
+Bingo plays sound effects.
+Browsers play sound only after you interact with the page, so tap anywhere once to turn sound on.
+
 ## Installation
+
+You need Go 1.27 or later.
 
 ```console
 $ go install github.com/ichiban/miniparties@latest
 ```
 
+The binary includes everything that it needs. SQLite is compiled in, so you do not need cgo or a C compiler.
+
 ## Running
 
 ```console
-$ miniparties -addr :8080 -db miniparties.db
+$ miniparties -addr 0.0.0.0:8080
 ```
 
-Open `http://localhost:8080` and create a room. Phones on the same network can scan the QR code.
-If the guessed address is wrong, for example behind a proxy, set it with `-url https://party.example.com`.
+Open `http://localhost:8080` on the host and create a room.
+Phones on the same network join with the QR code.
+
+When you open the page through `localhost`, the QR code uses the host's LAN address instead, because a phone cannot reach `localhost`.
+If that address is wrong, for example when the server is behind a proxy, set the public address with `-url`.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-addr` | `:8080` | The address and port to listen on. |
+| `-db` | `miniparties.db` | The SQLite database file. The server creates the file if it does not exist. |
+| `-url` | Guessed from the request | The public base URL that the QR code points to, for example `https://party.example.com`. |
+
+All rooms and games are stored in the database file, so a restart does not end a game in progress.
+
+## Development
+
+```console
+$ go test ./...
+$ go run . -addr 0.0.0.0:8080
+```
+
+| Path | Contents |
+| --- | --- |
+| `main.go` | HTTP routes, player cookies, the live-update stream, and the QR code. |
+| `room.go` | Rooms, kick votes, the game queue, and SQLite storage. |
+| `bingo.go`, `oldmaid.go`, `wordwolf.go` | One file per game. |
+| `web/` | HTML templates, CSS, htmx, and the Press Start 2P font. These files are embedded in the binary. |
+| `PLAN.md` | The build plan and the verification result for each phase. |
+
+To add a game, write a type that implements the `Game` interface in `room.go`, and add it to `gameKinds`.
+The game state is saved as JSON, so keep it in exported fields.
+
+The Press Start 2P font is licensed under the SIL Open Font License. See `web/OFL.txt`.
