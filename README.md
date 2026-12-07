@@ -4,6 +4,8 @@ A collection of party games that friends in the same place play on their phones.
 One person creates a room, and everyone else scans its QR code to join.
 There is no app to install and no account to create.
 
+![Three phones: Alice creates a room, Bob and Carol join, Bob starts a kick vote against Carol, and Alice objects.](docs/lobby.gif)
+
 ## How a party works
 
 Every game uses the same room and lobby.
@@ -56,6 +58,8 @@ When a game ends, any member can select **Next game** to start the first queued 
 
 ### Bingo
 
+![Three players' bingo cards mark called numbers until Carol gets BINGO.](docs/bingo.gif)
+
 Each player gets a 5 by 5 card.
 The columns are B (1 to 15), I (16 to 30), N (31 to 45), G (46 to 60), and O (61 to 75).
 The center square is free.
@@ -68,6 +72,8 @@ The center square is free.
 The game ends when every player has won, or when a player selects **End game**.
 
 ### Old Maid
+
+![Three players take turns drawing face-down cards from each other and throwing away pairs.](docs/oldmaid.gif)
 
 The game uses a 52-card deck plus one joker.
 All cards are dealt, and each player's pairs of equal rank are thrown away automatically.
@@ -82,6 +88,8 @@ The last player who holds the joker is the Old Maid and loses.
 If a player leaves, their cards are dealt to the players who still hold cards.
 
 ### Word Wolf
+
+![Two players get Apple and the wolf gets Orange. They vote, and the villagers catch the wolf.](docs/wordwolf.gif)
 
 Every player gets a secret word.
 One player, the wolf, gets a different but similar word, for example "Coffee" for the villagers and "Tea" for the wolf.
