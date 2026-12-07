@@ -6,7 +6,6 @@ import (
 	"math/rand/v2"
 	"net/url"
 	"slices"
-	"strconv"
 )
 
 type bingoCard struct {
@@ -55,19 +54,17 @@ func (g *Bingo) Act(_ *Room, p PlayerID, f url.Values) error {
 	c := g.Cards[p]
 	switch f.Get("op") {
 	case "draw":
-		if len(g.Bag) > 0 {
-			g.Drawn = append(g.Drawn, g.Bag[0])
-			g.Bag = g.Bag[1:]
-		}
-	case "mark":
-		i, err := strconv.Atoi(f.Get("cell"))
-		if err != nil || i < 0 || i >= 25 || i == 12 {
+		if len(g.Bag) == 0 {
 			return nil
 		}
-		if !slices.Contains(g.Drawn, c.Nums[i]) {
-			return errors.New("that number hasn't been called")
+		n := g.Bag[0]
+		g.Drawn = append(g.Drawn, n)
+		g.Bag = g.Bag[1:]
+		for _, c := range g.Cards {
+			if i := slices.Index(c.Nums[:], n); i >= 0 {
+				c.Marked[i] = true
+			}
 		}
-		c.Marked[i] = !c.Marked[i]
 	case "bingo":
 		if slices.Contains(g.Winners, p) {
 			return nil
@@ -108,8 +105,9 @@ func (g *Bingo) Render(r *Room, p PlayerID) template.HTML {
 	if len(g.Drawn) > 0 {
 		last = g.Drawn[len(g.Drawn)-1]
 	}
+	c := g.Cards[p]
 	return render("bingo", map[string]any{
-		"R": r, "G": g, "Card": g.Cards[p], "Last": last, "Won": slices.Contains(g.Winners, p),
-		"HasLine": g.Cards[p].hasLine(),
+		"R": r, "G": g, "Card": c, "Last": last, "Won": slices.Contains(g.Winners, p),
+		"HasLine": c.hasLine(), "Hit": last != 0 && slices.Contains(c.Nums[:], last),
 	})
 }

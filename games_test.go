@@ -25,19 +25,17 @@ func TestBingo(t *testing.T) {
 			t.Fatalf("cell %d = %d is outside its column range", i, n)
 		}
 	}
-	if act(t, g, "a", "op", "mark", "cell", "0") == nil {
-		t.Fatal("marking an uncalled number must fail")
-	}
 	if act(t, g, "a", "op", "bingo") == nil {
 		t.Fatal("bingo without a line must fail")
 	}
-	// Call every number, then mark the top row.
-	for len(g.Bag) > 0 {
-		act(t, g, "a", "op", "draw")
-	}
-	for i := range 5 {
-		if err := act(t, g, "a", "op", "mark", "cell", string(rune('0'+i))); err != nil {
-			t.Fatal(err)
+	// Call numbers until a's card has a line; every call marks every card that has it.
+	for !c.hasLine() {
+		act(t, g, "b", "op", "draw")
+		n := g.Drawn[len(g.Drawn)-1]
+		for _, card := range g.Cards {
+			if i := slices.Index(card.Nums[:], n); i >= 0 && !card.Marked[i] {
+				t.Fatalf("called %d but the cell %d stayed unmarked", n, i)
+			}
 		}
 	}
 	if err := act(t, g, "a", "op", "bingo"); err != nil || g.Winners[0] != "a" || g.Done() {

@@ -2,26 +2,34 @@
 <div class="bingo">
   <div class="call">
     <div class="ball">{{if .Last}}{{.Last}}{{else}}?{{end}}</div>
-    <small>{{len $g.Drawn}} / 75 called</small>
+    <small>{{len $g.Drawn}} / 75 called{{if .Hit}}<br><span class="got">You have it!</span>{{end}}</small>
   </div>
   {{if not $g.Done}}
-  <button class="big blue" hx-post="/r/{{$id}}/act" name="op" value="draw" {{if not $g.Bag}}disabled{{end}}>Draw a number</button>
+  <button class="big blue" hx-post="/r/{{$id}}/act" hx-swap="none" name="op" value="draw" {{if not $g.Bag}}disabled{{end}}>Draw a number</button>
   {{end}}
   <div class="card" role="group" aria-label="Your bingo card">
     <b>B</b><b>I</b><b>N</b><b>G</b><b>O</b>
     {{range $i, $n := .Card.Nums}}
       {{if eq $n 0}}<span class="cell free marked">★</span>
-      {{else}}<button class="cell{{if index $.Card.Marked $i}} marked{{end}}" hx-post="/r/{{$id}}/act" hx-vals='{"op":"mark","cell":{{$i}}}' {{if $g.Done}}disabled{{end}}>{{$n}}</button>{{end}}
+      {{else}}<span class="cell{{if index $.Card.Marked $i}} marked{{end}}{{if eq $n $.Last}} hit{{end}}">{{$n}}</span>{{end}}
     {{end}}
   </div>
   {{if and (not $g.Done) (not .Won)}}
-  <button class="big yellow" hx-post="/r/{{$id}}/act" name="op" value="bingo" {{if not .HasLine}}disabled{{end}}>BINGO!</button>
+  <button class="big yellow{{if .HasLine}} ready{{end}}" hx-post="/r/{{$id}}/act" name="op" value="bingo" {{if not .HasLine}}disabled{{end}}>BINGO!</button>
   {{end}}
   {{with $g.Winners}}
   <h3>Winners</h3>
   <ol class="ranking">{{range .}}<li>{{$r.Name .}}</li>{{end}}</ol>
   {{end}}
   {{with $g.Drawn}}<p class="history">{{range .}}<span>{{.}}</span>{{end}}</p>{{end}}
+  <script>
+  // Celebrate each call once, even when another player's action re-renders the card.
+  (() => {
+    const call = "{{len $g.Drawn}}";
+    if (window.bingoCelebrated === call) document.querySelectorAll(".hit, .got").forEach(e => e.classList.remove("hit", "got"));
+    window.bingoCelebrated = call;
+  })();
+  </script>
   {{if not $g.Done}}<button hx-post="/r/{{$id}}/act" name="op" value="end" hx-confirm="End this bingo game for everyone?">End game</button>{{end}}
 </div>
 {{end}}

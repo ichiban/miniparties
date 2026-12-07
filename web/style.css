@@ -134,11 +134,31 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
   aspect-ratio: 1; display: grid; place-items: center; padding: 0; text-align: center;
   font-size: 13px; background: #050a30; border: 2px solid #8ea0ff; border-radius: 4px;
 }
-.cell::before { display: none; }
-.cell:hover { border-color: var(--yellow); }
+.cell { position: relative; }
 .cell.marked { background: var(--red); border-color: #fff; }
 .cell.free { color: var(--yellow); font-size: 18px; }
-.cell:disabled { opacity: 1; }
+.got { color: var(--yellow); animation: blink .6s steps(2) 4; }
+
+/* The freshly called number pops and throws pixel stars */
+.cell.hit { animation: pop .5s steps(5); z-index: 1; }
+.cell.hit::before, .cell.hit::after {
+  content: "★"; position: absolute; color: var(--yellow); font-size: 14px; opacity: 0;
+  animation: burst .8s steps(8) forwards;
+}
+.cell.hit::before { --dx: -26px; }
+.cell.hit::after { --dx: 26px; animation-delay: .1s; }
+@keyframes pop {
+  0% { transform: scale(1); background: #050a30; }
+  40% { transform: scale(1.35); background: var(--yellow); color: #000; }
+  100% { transform: scale(1); }
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(var(--dx), -34px) rotate(180deg); }
+}
+button.big.ready { animation: pulse .8s steps(2) infinite; }
+@keyframes pulse { 50% { background: #fff2a0; } }
+@media (prefers-reduced-motion: reduce) { .cell.hit, .cell.hit::before, .cell.hit::after, button.big.ready, .got { animation: none; } }
 .ranking { text-align: left; display: inline-block; margin: 0 0 8px; }
 .history { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 9px; }
 .history span { background: rgba(0,0,0,.35); padding: 2px 5px; border-radius: 3px; }
