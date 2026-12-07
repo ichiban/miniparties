@@ -1,0 +1,120 @@
+@font-face { font-family: P2P; src: url(/static/PressStart2P.ttf); font-display: swap; }
+
+:root {
+  --ink: #fff;
+  --shadow: #000;
+  --win-top: #5a6cf0;
+  --win-bottom: #0a1258;
+  --red: #d83a3a;
+  --yellow: #f4c52c;
+  --green: #36b04a;
+  --blue: #3a5ad8;
+  --purple: #6b5fa8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 11px/1.9 P2P, monospace;
+  color: var(--ink);
+  text-shadow: 2px 2px 0 var(--shadow);
+  background: linear-gradient(#1b0c3a 0%, #4a1d6e 45%, #d8607a 62%, #120626 62.2%) fixed;
+  padding: 8px 8px 48px;
+  -webkit-font-smoothing: none;
+}
+
+/* Mode 7 floor */
+body::before {
+  content: "";
+  position: fixed;
+  left: -50%; right: -50%; bottom: -10%; height: 55%;
+  background: repeating-conic-gradient(#5b2c9c 0 25%, #2a1056 0 50%) 0 0 / 64px 64px;
+  transform: perspective(220px) rotateX(62deg);
+  transform-origin: bottom;
+  z-index: -1;
+  animation: scroll 2s linear infinite;
+}
+@keyframes scroll { to { background-position: 0 64px; } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+.logo { text-align: center; margin: 12px 0 4px; }
+.logo a {
+  font-size: 22px; color: var(--yellow); text-decoration: none; letter-spacing: 2px;
+  text-shadow: 3px 3px 0 var(--red), 6px 6px 0 #000;
+}
+.logo span { color: #fff; }
+
+h1, h2, h3 { font-size: 13px; margin: 0 0 12px; color: var(--yellow); font-weight: normal; }
+h1 { font-size: 15px; }
+p { margin: 8px 0; }
+a { color: var(--yellow); }
+small, .dim { color: #b8c0ff; font-size: 9px; }
+em { font-style: normal; color: #9fe8a8; }
+
+/* The menu window */
+.window {
+  background: linear-gradient(var(--win-top), #2a36b8 30%, var(--win-bottom));
+  border: 3px solid #fff;
+  border-radius: 7px;
+  box-shadow: 0 0 0 3px #1a1a2a, inset 0 0 0 2px #8ea0ff, 6px 8px 0 3px rgba(0,0,0,.45);
+  padding: 16px 18px;
+  margin: 18px auto;
+  max-width: 980px;
+}
+.narrow { max-width: 420px; }
+.err { background: linear-gradient(#e85a5a, #6a0c18); }
+.kick { background: linear-gradient(#f0a040, #7a2a08); text-align: center; }
+
+.cols { display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 980px; margin: 0 auto; }
+.cols .window { margin: 18px 0; }
+
+label { display: block; margin-bottom: 14px; }
+input {
+  display: block; width: 100%; margin-top: 8px; padding: 10px;
+  font: inherit; color: #fff; background: #050a30;
+  border: 3px solid #fff; border-radius: 4px; outline: none;
+}
+input:focus { border-color: var(--yellow); }
+
+/* Menu items get the blinking cursor */
+button {
+  font: inherit; color: inherit; text-shadow: inherit;
+  background: none; border: 0; cursor: pointer;
+  padding: 6px 6px 6px 22px; position: relative; text-align: left;
+}
+button:hover::before, button:focus-visible::before {
+  content: ""; position: absolute; left: 4px; top: 50%; margin-top: -6px;
+  border: 6px solid transparent; border-left: 9px solid #fff;
+  filter: drop-shadow(2px 2px 0 #000);
+  animation: blink .6s steps(2) infinite;
+}
+button:focus-visible { outline: 2px dashed var(--yellow); }
+button:disabled { opacity: .4; cursor: default; }
+button:disabled::before { display: none; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Chunky controller-face buttons */
+button.big {
+  display: block; width: 100%; margin: 8px 0; padding: 12px; text-align: center;
+  background: var(--red); border: 3px solid #000; border-radius: 22px;
+  box-shadow: inset -3px -4px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.35), 0 4px 0 #000;
+}
+button.big:active { transform: translateY(3px); box-shadow: inset -3px -4px 0 rgba(0,0,0,.35), 0 1px 0 #000; }
+button.big::before { display: none; }
+button.big.green { background: var(--green); }
+button.big.blue { background: var(--blue); }
+button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
+
+.menu { list-style: none; padding: 0; margin: 0; }
+.menu li { margin-bottom: 8px; }
+.menu small { display: block; padding-left: 22px; }
+.queue { padding-left: 24px; margin: 0; text-transform: capitalize; }
+
+.members { list-style: none; padding: 0; margin: 0; }
+.members li { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.kick-btn { font-size: 9px; color: #ffb0b0; }
+
+.invite { text-align: center; }
+.invite img { image-rendering: pixelated; border: 3px solid #fff; border-radius: 4px; background: #fff; max-width: 100%; height: auto; }

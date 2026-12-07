@@ -1,0 +1,112 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniparties</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js"></script>
+</head>
+<body>
+<header class="logo"><a href="/">MINI<span>PARTIES</span></a></header>
+{{.}}
+<script>
+// Countdowns tick locally. At zero the page re-fetches its view, so the server settles the deadline.
+setInterval(() => document.querySelectorAll("[data-until]").forEach(e => {
+  const left = Math.ceil((e.dataset.until - Date.now()) / 1000);
+  e.textContent = Math.max(0, left) + "s";
+  if (left < 0 && !e.dataset.fired && window.refresh) { e.dataset.fired = 1; setTimeout(refresh, 300); }
+}), 250);
+</script>
+</body>
+</html>{{end}}
+
+{{define "home"}}
+<form class="window narrow" method="post" action="/rooms">
+  <h1>New party</h1>
+  {{with .Err}}<p class="err">{{.}}</p>{{end}}
+  <label>Your name<input name="name" value="{{.Name}}" maxlength="16" required autofocus></label>
+  <button class="big">Create room</button>
+</form>
+{{end}}
+
+{{define "join"}}
+<form class="window narrow" method="post" action="/r/{{.ID}}/join">
+  <h1>Join room {{.ID}}</h1>
+  {{with .Err}}<p class="err">{{.}}</p>{{end}}
+  <label>Your name<input name="name" value="{{.Name}}" maxlength="16" required autofocus></label>
+  <button class="big">Join</button>
+</form>
+{{end}}
+
+{{define "room"}}
+<main id="room" hx-get="/r/{{.ID}}/view" hx-trigger="load" hx-target="#room"></main>
+<script>
+window.refresh = () => htmx.ajax("GET", "/r/{{.ID}}/view", {target: "#room", swap: "innerHTML"});
+new EventSource("/r/{{.ID}}/events").onmessage = refresh;
+</script>
+{{end}}
+
+{{define "gone"}}
+<div class="window narrow">
+  <h1>You left the room</h1>
+  {{with .}}<p><a href="/r/{{.ID}}">Join again</a></p>{{end}}
+  <p><a href="/">Start a new party</a></p>
+</div>
+{{end}}
+
+{{define "view"}}{{$r := .R}}{{$me := .Me}}{{$id := $r.ID}}
+{{with .Err}}<div class="window err" role="alert">{{.}}</div>{{end}}
+
+{{with $r.Kick}}
+<div class="window kick" role="alert">
+  <p>{{$r.Name .By}} wants to kick {{$r.Name .Target}}! <span data-until="{{ms .Until}}"></span></p>
+  {{if $r.CanObject $me}}<button class="big" hx-post="/r/{{$id}}/object">Object!</button>{{end}}
+  {{if eq .Target $me}}<p class="dim">Hope someone objects...</p>{{end}}
+</div>
+{{end}}
+
+{{if $r.Game}}
+<section class="window game">
+  <h2>{{.Title}}</h2>
+  {{if $r.InGame $me}}{{.GameHTML}}{{else}}<p class="dim">A game is in progress. You'll play in the next one.</p>{{end}}
+  {{if $r.Game.Done}}
+  <button class="big" hx-post="/r/{{$id}}/next">{{if $r.Queue}}Next game{{else}}Back to lobby{{end}}</button>
+  {{end}}
+</section>
+{{end}}
+
+<div class="cols">
+<section class="window">
+  <h2>{{if $r.Game}}Queue a game{{else}}Choose a game{{end}}</h2>
+  <ul class="menu">
+  {{range .Games}}
+    <li>
+      <button hx-post="/r/{{$id}}/{{if $r.Game}}queue{{else}}start{{end}}" name="game" value="{{.Key}}">{{.Title}}</button>
+      <small>{{.Blurb}} {{.Min}}+ players.</small>
+    </li>
+  {{end}}
+  </ul>
+  {{with $r.Queue}}<h3>Up next</h3><ol class="queue">{{range .}}<li>{{.}}</li>{{end}}</ol>{{end}}
+</section>
+
+<section class="window">
+  <h2>Party ({{len $r.Members}})</h2>
+  <ul class="members">
+  {{range $r.Members}}
+    <li>
+      <span>{{$r.Name .}}{{if eq . $me}} <em>(you)</em>{{end}}{{if and $r.Game (not ($r.InGame .))}} <em>(waiting)</em>{{end}}</span>
+      {{if and (ne . $me) (not $r.Kick)}}<button class="kick-btn" hx-post="/r/{{$id}}/kick" name="target" value="{{.}}" aria-label="Kick {{$r.Name .}}">Kick</button>{{end}}
+    </li>
+  {{end}}
+  </ul>
+</section>
+
+<section class="window invite">
+  <h2>Room {{$id}}</h2>
+  <img src="/r/{{$id}}/qr.png" alt="QR code to join room {{$id}}" width="200" height="200">
+  <p class="dim">Scan to join</p>
+  <button hx-post="/r/{{$id}}/leave" hx-confirm="Leave the room?">Leave room</button>
+</section>
+</div>
+{{end}}
