@@ -46,7 +46,9 @@ func loader[T any, PT interface {
 	}
 }
 
-var gameKinds = []gameKind{}
+var gameKinds = []gameKind{
+	{Key: "bingo", Title: "Bingo", Blurb: "Mark called numbers. Five in a row wins.", Min: 1, New: newBingo, Load: loader[Bingo]()},
+}
 
 func findGame(key string) (gameKind, bool) {
 	for _, g := range gameKinds {

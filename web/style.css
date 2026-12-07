@@ -110,7 +110,7 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
 .menu { list-style: none; padding: 0; margin: 0; }
 .menu li { margin-bottom: 8px; }
 .menu small { display: block; padding-left: 22px; }
-.queue { padding-left: 24px; margin: 0; text-transform: capitalize; }
+.queue { padding-left: 24px; margin: 0; }
 
 .members { list-style: none; padding: 0; margin: 0; }
 .members li { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
@@ -118,3 +118,28 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
 
 .invite { text-align: center; }
 .invite img { image-rendering: pixelated; border: 3px solid #fff; border-radius: 4px; background: #fff; max-width: 100%; height: auto; }
+
+/* Bingo */
+.bingo { max-width: 420px; margin: 0 auto; text-align: center; }
+.call { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 8px; }
+.ball {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 22px; color: #000; text-shadow: none;
+  background: radial-gradient(circle at 26% 22%, #fff 0 9%, var(--yellow) 19% 60%, #b07a00 100%);
+  border: 3px solid #000; box-shadow: 0 4px 0 #000;
+}
+.card { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px 0; }
+.card b { color: var(--yellow); font-size: 16px; font-weight: normal; padding: 4px 0; }
+.cell {
+  aspect-ratio: 1; display: grid; place-items: center; padding: 0; text-align: center;
+  font-size: 13px; background: #050a30; border: 2px solid #8ea0ff; border-radius: 4px;
+}
+.cell::before { display: none; }
+.cell:hover { border-color: var(--yellow); }
+.cell.marked { background: var(--red); border-color: #fff; }
+.cell.free { color: var(--yellow); font-size: 18px; }
+.cell:disabled { opacity: 1; }
+.ranking { text-align: left; display: inline-block; margin: 0 0 8px; }
+.history { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; font-size: 9px; }
+.history span { background: rgba(0,0,0,.35); padding: 2px 5px; border-radius: 3px; }
+.history span:last-child { color: var(--yellow); }

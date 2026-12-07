@@ -22,7 +22,8 @@ import (
 var webFS embed.FS
 
 var tmpl = template.Must(template.New("").Funcs(template.FuncMap{
-	"ms": func(t time.Time) int64 { return t.UnixMilli() },
+	"ms":    func(t time.Time) int64 { return t.UnixMilli() },
+	"title": func(key string) string { g, _ := findGame(key); return g.Title },
 }).ParseFS(webFS, "web/*.html"))
 
 var baseURL = flag.String("url", "", "public base URL for QR codes, e.g. http://192.168.1.5:8080 (default: guessed from the request)")
@@ -149,7 +150,9 @@ func view(w http.ResponseWriter, r *Room, p PlayerID, err error) {
 		v["Err"] = err.Error()
 	}
 	if r.Game != nil {
-		v["GameHTML"] = r.Game.Render(r, p)
+		if r.InGame(p) {
+			v["GameHTML"] = r.Game.Render(r, p)
+		}
 		g, _ := findGame(r.GameKey)
 		v["Title"] = g.Title
 	}

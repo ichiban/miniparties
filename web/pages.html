@@ -87,7 +87,7 @@ new EventSource("/r/{{.ID}}/events").onmessage = refresh;
     </li>
   {{end}}
   </ul>
-  {{with $r.Queue}}<h3>Up next</h3><ol class="queue">{{range .}}<li>{{.}}</li>{{end}}</ol>{{end}}
+  {{with $r.Queue}}<h3>Up next</h3><ol class="queue">{{range .}}<li>{{title .}}</li>{{end}}</ol>{{end}}
 </section>
 
 <section class="window">

@@ -55,8 +55,8 @@ Files: `main.go`, `room.go`, `room_test.go`, `web/*`
 
 ### Phase 2: Bingo
 Files: `bingo.go`, `games_test.go`
-- [ ] 5x5 B-I-N-G-O card per player with a free center. Anyone can draw. Players tap drawn numbers to mark them. BINGO! is checked against the card
-- [ ] Verify: a test for line detection. Live: draw, mark, and claim a line
+- [x] 5x5 B-I-N-G-O card per player with a free center. Anyone can draw. Players tap drawn numbers to mark them. BINGO! is checked against the card
+- [x] Verify: a test for line detection. Live: start, late joiner waits, queue, draw, mark, claim, restart the server mid-game with state intact, end, then next starts the queued game. Result: 10/10 PASS. The first run caught a crash: the view rendered the game for waiting members. Fixed in `view`
 
 ### Phase 3: Old Maid
 Files: `oldmaid.go`, `games_test.go`
