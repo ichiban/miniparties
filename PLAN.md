@@ -60,9 +60,9 @@ Files: `bingo.go`, `games_test.go`
 
 ### Phase 3: Old Maid
 Files: `oldmaid.go`, `games_test.go`
-- [ ] 53-card deck (one joker) dealt to all players, with pairs discarded automatically. Each player draws a face-down card from the next player who still has cards. A player can shuffle their own hand. The last player holding the joker loses
-- [ ] When a player leaves, their hand is dealt to the others
-- [ ] Verify: a test of pair discard and a full game played to the end. Live: 2 players draw until the game ends
+- [x] 53-card deck (one joker) dealt to all players, with pairs discarded automatically. Each player draws a face-down card from the next player who still has cards. A player can shuffle their own hand. The last player holding the joker loses
+- [x] When a player leaves, their hand is dealt to the others
+- [x] Verify: tests for pair discard, 50 random 4-player games played to the end, and the card count after a player leaves. Live: 2 players draw until the game ends, and the loser holds the joker. Result: 4/4 PASS. The live run caught a tell: a drawn card always landed at the end of the hand. It now goes to a random slot
 
 ### Phase 4: Word Wolf
 Files: `wordwolf.go`, `games_test.go`

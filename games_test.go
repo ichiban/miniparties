@@ -1,7 +1,10 @@
 package main
 
 import (
+	"math/rand/v2"
 	"net/url"
+	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -58,5 +61,59 @@ func TestBingoDiagonalUsesFreeCenter(t *testing.T) {
 	c.Marked[24] = false
 	if c.hasLine() {
 		t.Fatal("four of five is not a line")
+	}
+}
+
+func TestDiscardPairs(t *testing.T) {
+	h := discardPairs([]Card{{7, 0}, {3, 1}, {7, 2}, {0, 0}, {7, 3}, {3, 0}, {9, 1}})
+	want := []Card{{0, 0}, {7, 3}, {9, 1}}
+	if !slices.Equal(h, want) {
+		t.Fatalf("got %v, want %v", h, want)
+	}
+}
+
+func TestOldMaidPlaysToTheEnd(t *testing.T) {
+	r := newTestRoom("a", "b", "c", "d")
+	for range 50 {
+		g := newOldMaid(r.Members).(*OldMaid)
+		for steps := 0; !g.Done(); steps++ {
+			if steps > 2000 {
+				t.Fatal("game never ended")
+			}
+			from := g.nextWithCards(g.Turn)
+			if err := g.Act(r, g.Turn, url.Values{"op": {"draw"}, "card": {strconv.Itoa(rand.IntN(len(g.Hands[from])))}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if h := g.Hands[g.Loser]; len(h) != 1 || h[0].Rank != 0 {
+			t.Fatalf("loser %s should hold only the joker, holds %v", g.Loser, h)
+		}
+		if len(g.Out) != 3 {
+			t.Fatalf("three players should be out, got %v", g.Out)
+		}
+	}
+}
+
+func TestOldMaidLeaveDealsCards(t *testing.T) {
+	r := newTestRoom("a", "b", "c")
+	g := newOldMaid(r.Members).(*OldMaid)
+	total := func() (n int) {
+		for _, h := range g.Hands {
+			n += len(h)
+		}
+		return
+	}
+	before := total()
+	g.Leave(g.Turn)
+	if !g.Done() && !slices.Contains(g.Order, g.Turn) {
+		t.Fatal("turn must pass to a seated player")
+	}
+	// Only pairs are thrown away, so the parity of the card count holds and the joker stays in play.
+	joker := false
+	for _, h := range g.Hands {
+		joker = joker || slices.Contains(h, Card{})
+	}
+	if total()%2 != before%2 || !joker {
+		t.Fatalf("cards were lost: before %d after %d, joker in play %v", before, total(), joker)
 	}
 }

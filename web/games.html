@@ -25,3 +25,37 @@
   {{if not $g.Done}}<button hx-post="/r/{{$id}}/act" name="op" value="end" hx-confirm="End this bingo game for everyone?">End game</button>{{end}}
 </div>
 {{end}}
+
+{{define "oldmaid"}}{{$id := .R.ID}}{{$r := .R}}{{$g := .G}}{{$me := .Me}}
+<div class="oldmaid">
+  <ul class="seats">
+  {{range $g.Order}}{{$n := len (index $g.Hands .)}}
+    <li class="{{if eq . $g.Turn}}turn{{end}}{{if eq . $g.Loser}} loser{{end}}">
+      <span>{{$r.Name .}}{{if eq . $me}} <em>(you)</em>{{end}}</span>
+      <span>{{if eq . $g.Loser}}OLD MAID{{else if $n}}{{$n}} cards{{else}}out{{end}}</span>
+    </li>
+  {{end}}
+  </ul>
+  <p class="log">{{$g.Log}}</p>
+
+  {{if $g.Done}}
+    {{with $g.Loser}}<p class="result">{{$r.Name .}} is the Old Maid!</p>{{end}}
+    {{with $g.Out}}<h3>Out first</h3><ol class="ranking">{{range .}}<li>{{$r.Name .}}</li>{{end}}</ol>{{end}}
+  {{else if eq $g.Turn $me}}
+    <h3>Your turn! Pick a card from {{$r.Name .From}}</h3>
+    <div class="hand">
+      {{range $i := .Backs}}
+      <button class="card-back" hx-post="/r/{{$id}}/act" hx-vals='{"op":"draw","card":{{$i}}}' aria-label="Card {{$i}}"></button>
+      {{end}}
+    </div>
+  {{else}}
+    <p class="dim">{{$r.Name $g.Turn}} is drawing from {{$r.Name .From}}...</p>
+  {{end}}
+
+  <h3>Your hand ({{len .Hand}})</h3>
+  <div class="hand">
+    {{range .Hand}}<span class="pcard{{if .Red}} red{{end}}{{if eq .Rank 0}} joker{{end}}"><b>{{.RankName}}</b>{{.SuitMark}}</span>{{else}}<p class="dim">No cards. You're safe!</p>{{end}}
+  </div>
+  {{if and (gt (len .Hand) 1) (not $g.Done)}}<button hx-post="/r/{{$id}}/act" name="op" value="shuffle">Shuffle my hand</button>{{end}}
+</div>
+{{end}}
