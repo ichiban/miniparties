@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Card is a playing card. Rank 1-13 is A-K; rank 0 is the joker, which never pairs.
@@ -26,6 +27,7 @@ func (c Card) SuitMark() string {
 func (c Card) Red() bool { return c.Rank != 0 && (c.Suit == 1 || c.Suit == 2) }
 
 type OldMaid struct {
+	ID       string
 	Order    []PlayerID // seats, in drawing order
 	Hands    map[PlayerID][]Card
 	Turn     PlayerID // who draws next
@@ -33,10 +35,14 @@ type OldMaid struct {
 	Loser    PlayerID
 	Finished bool
 	Log      string
+	Moves    int      // counts draws and leaves; each one is a new event for the sounds
+	Drawer   PlayerID // who made the last draw, if the last event was a draw
+	Pair     bool     // the last draw made a pair
+	Joker    bool     // the last draw took the joker
 }
 
 func newOldMaid(players []PlayerID) Game {
-	g := &OldMaid{Order: players, Hands: map[PlayerID][]Card{}}
+	g := &OldMaid{ID: gameID(), Order: players, Hands: map[PlayerID][]Card{}}
 	deck := []Card{{}}
 	for s := range 4 {
 		for r := 1; r <= 13; r++ {
@@ -151,6 +157,8 @@ func (g *OldMaid) Leave(p PlayerID) {
 	if len(hand) > 0 {
 		g.Log = "A player left. Their cards were dealt to the table."
 	}
+	g.Moves++
+	g.Drawer, g.Pair, g.Joker = "", false, false
 	if turn == p {
 		turn = next
 	}
@@ -179,6 +187,8 @@ func (g *OldMaid) Act(r *Room, p PlayerID, f url.Values) error {
 		if len(g.Hands[p]) < before {
 			g.Log = fmt.Sprintf("%s drew from %s and threw away a pair of %ss!", r.Name(p), r.Name(from), c.RankName())
 		}
+		g.Moves++
+		g.Drawer, g.Pair, g.Joker = p, len(g.Hands[p]) < before, c.Rank == 0
 		g.settle(from) // the player drawn from draws next, or the next seat with cards
 	}
 	return nil
@@ -186,5 +196,33 @@ func (g *OldMaid) Act(r *Room, p PlayerID, f url.Values) error {
 
 func (g *OldMaid) Render(r *Room, p PlayerID) template.HTML {
 	from := g.nextWithCards(g.Turn)
-	return render("oldmaid", map[string]any{"R": r, "G": g, "Me": p, "Hand": g.Hands[p], "From": from, "Backs": len(g.Hands[from])})
+	return render("oldmaid", map[string]any{
+		"R": r, "G": g, "Me": p, "Hand": g.Hands[p], "From": from, "Backs": len(g.Hands[from]),
+		"Key": fmt.Sprintf("%s:%d", g.ID, g.Moves), "Sfx": g.sounds(p),
+	})
+}
+
+// sounds names the effects player p hears for the latest event, in order.
+func (g *OldMaid) sounds(p PlayerID) string {
+	if g.Finished {
+		if p == g.Loser {
+			return "lose"
+		}
+		return "win"
+	}
+	var s []string
+	switch {
+	case g.Moves == 0:
+		s = append(s, "deal")
+	case g.Drawer == p && g.Joker:
+		s = append(s, "uhoh")
+	case g.Pair:
+		s = append(s, "pair")
+	case g.Drawer != "":
+		s = append(s, "card")
+	}
+	if g.Turn == p {
+		s = append(s, "turn")
+	}
+	return strings.Join(s, " ")
 }

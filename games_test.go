@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 )
 
 func act(t *testing.T, g Game, p PlayerID, kv ...string) error {
@@ -162,5 +163,56 @@ func TestWordWolfVote(t *testing.T) {
 	g = newWordWolf([]PlayerID{"a", "b", "c"}).(*WordWolf)
 	if act(t, g, "a", "op", "vote", "target", "b") == nil {
 		t.Fatal("no voting during the discussion")
+	}
+}
+
+func TestOldMaidSounds(t *testing.T) {
+	r := newTestRoom("a", "b", "c")
+	g := newOldMaid(r.Members).(*OldMaid)
+	if g.sounds(g.Turn) != "deal turn" || g.sounds(g.nextWithCards(g.Turn)) != "deal" {
+		t.Fatalf("deal: first player hears %q", g.sounds(g.Turn))
+	}
+	// Put the joker first in the neighbor's hand and draw it.
+	drawer := g.Turn
+	from := g.nextWithCards(drawer)
+	g.Hands[from] = []Card{{}, {Rank: 5}}
+	g.Hands[drawer] = []Card{{Rank: 9}, {Rank: 8}}
+	if err := g.Act(r, drawer, url.Values{"op": {"draw"}, "card": {"0"}}); err != nil {
+		t.Fatal(err)
+	}
+	if s := g.sounds(drawer); s != "uhoh" {
+		t.Fatalf("drawing the joker: drawer hears %q", s)
+	}
+	if s := g.sounds(from); s != "card turn" {
+		t.Fatalf("the player drawn from hears %q", s)
+	}
+	g.Finished, g.Loser = true, drawer
+	if g.sounds(drawer) != "lose" || g.sounds(from) != "win" {
+		t.Fatal("the loser hears lose, everyone else hears win")
+	}
+}
+
+func TestWordWolfSounds(t *testing.T) {
+	g := newWordWolf([]PlayerID{"a", "b", "c"}).(*WordWolf)
+	g.Wolf = "c"
+	now := time.Now()
+	if _, s := g.sounds("a", now); s != "reveal" {
+		t.Fatalf("talk: %q", s)
+	}
+	k1, s := g.sounds("a", g.VoteAt)
+	if s != "gong" {
+		t.Fatalf("vote opens: %q", s)
+	}
+	g.VoteAt = now
+	act(t, g, "a", "op", "vote", "target", "c")
+	if k2, s := g.sounds("b", now); s != "card" || k2 == k1 {
+		t.Fatalf("a vote is a new event with a tick: %q %q", k2, s)
+	}
+	act(t, g, "b", "op", "vote", "target", "c")
+	act(t, g, "c", "op", "vote", "target", "a")
+	_, sa := g.sounds("a", now)
+	_, sc := g.sounds("c", now)
+	if sa != "win" || sc != "lose" {
+		t.Fatalf("village wins: villager hears %q, wolf hears %q", sa, sc)
 	}
 }

@@ -1,5 +1,5 @@
 {{define "bingo"}}{{$id := .R.ID}}{{$r := .R}}{{$g := .G}}
-<div class="bingo">
+<div class="bingo" data-sfx-key="{{.Key}}" data-sfx="{{.Sfx}}">
   <div class="call">
     <div class="ball">{{if .Last}}{{.Last}}{{else}}?{{end}}</div>
     <small>{{len $g.Drawn}} / 75 called{{if .Hit}}<br><span class="got">You have it!</span>{{end}}</small>
@@ -20,44 +20,17 @@
   {{end}}
   {{with $g.Drawn}}<p class="history">{{range .}}<span>{{.}}</span>{{end}}</p>{{end}}
   {{with .Fresh}}
-  <div class="bingo-banner{{if $.YouWon}} mine{{end}}" role="status">
+  <div class="bingo-banner{{if $.YouWon}} mine{{end}}" role="status" data-confetti>
     <div class="bingo-word"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span><span>!</span></div>
     <p>{{if $.YouWon}}You got BINGO!{{else}}{{range $i, $w := .}}{{if $i}} &amp; {{end}}{{$r.Name $w}}{{end}} got BINGO!{{end}}</p>
   </div>
   {{end}}
-  <script>
-  // Celebrate each call once, even when another player's action re-renders the card.
-  // htmx runs this script before it removes the previous view, so look only inside this view.
-  (() => {
-    const view = document.currentScript.closest(".bingo");
-    const call = "{{len $g.Drawn}}";
-    if (window.bingoCelebrated === call) {
-      view.querySelectorAll(".bingo-banner").forEach(e => e.remove());
-      view.querySelectorAll(".hit, .got").forEach(e => e.classList.remove("hit", "got"));
-      return;
-    }
-    window.bingoCelebrated = call;
-    const banner = view.querySelector(".bingo-banner");
-    if (banner) {
-      for (let i = 0; i < 40; i++) {
-        const c = document.createElement("i");
-        c.style.left = Math.random() * 100 + "%";
-        c.style.animationDelay = Math.random() * .8 + "s";
-        c.style.background = ["#d83a3a", "#f4c52c", "#36b04a", "#3a5ad8", "#fff"][i % 5];
-        banner.append(c);
-      }
-      sfx.fanfare();
-    } else if (view.querySelector(".cell.hit")) {
-      sfx.blip();
-    }
-  })();
-  </script>
   {{if not $g.Done}}<button hx-post="/r/{{$id}}/act" name="op" value="end" hx-confirm="End this bingo game for everyone?">End game</button>{{end}}
 </div>
 {{end}}
 
 {{define "oldmaid"}}{{$id := .R.ID}}{{$r := .R}}{{$g := .G}}{{$me := .Me}}
-<div class="oldmaid">
+<div class="oldmaid" data-sfx-key="{{.Key}}" data-sfx="{{.Sfx}}">
   <ul class="seats">
   {{range $g.Order}}{{$n := len (index $g.Hands .)}}
     <li class="{{if eq . $g.Turn}}turn{{end}}{{if eq . $g.Loser}} loser{{end}}">
@@ -91,7 +64,7 @@
 {{end}}
 
 {{define "wordwolf"}}{{$id := .R.ID}}{{$r := .R}}{{$g := .G}}{{$me := .Me}}
-<div class="wordwolf">
+<div class="wordwolf" data-sfx-key="{{.Key}}" data-sfx="{{.Sfx}}">
   {{if $g.Done}}
     <p class="result {{$g.Winner}}">{{$g.Reason}}</p>
     <dl class="words">
@@ -107,7 +80,7 @@
     <p class="word">{{.Word}}</p>
     {{if not .Voting}}
       <p>Talk about your word without saying it. Who has a different one?</p>
-      <p class="timer">Time left <span data-until="{{ms $g.VoteAt}}"></span></p>
+      <p class="timer">Time left <span data-until="{{ms $g.VoteAt}}" data-tick></span></p>
       <button class="big blue" hx-post="/r/{{$id}}/act" name="op" value="endtalk">Start the vote now</button>
     {{else}}
       <h3>Vote: who is the wolf? ({{len $g.Votes}}/{{len $g.Order}} voted)</h3>

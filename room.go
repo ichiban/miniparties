@@ -34,6 +34,9 @@ type gameKind struct {
 	Load              func([]byte) (Game, error)
 }
 
+// gameID tells one game apart from the next, so a page knows when a new game's sounds are due.
+func gameID() string { return rand.Text()[:8] }
+
 // loader decodes the stored JSON of game type T.
 func loader[T any, PT interface {
 	*T

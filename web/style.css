@@ -184,6 +184,11 @@ button.big.yellow { background: var(--yellow); color: #000; text-shadow: none; }
 @keyframes hop { to { transform: translateY(-14px); } }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
 @keyframes banner-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* A view the page has already seen keeps its state but doesn't celebrate again */
+.seen .hit, .seen .hit::before, .seen .hit::after, .seen .got { animation: none; }
+.seen .hit::before, .seen .hit::after { content: none; }
+.seen .bingo-banner { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .cell.hit, .cell.hit::before, .cell.hit::after, .got, .bingo-word span, .bingo-banner i { animation: none; }
 }

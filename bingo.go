@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"html/template"
 	"math/rand/v2"
 	"net/url"
@@ -13,6 +14,7 @@ type bingoCard struct {
 }
 
 type Bingo struct {
+	ID      string
 	Order   []PlayerID
 	Cards   map[PlayerID]*bingoCard
 	Bag     []int // undrawn, already shuffled
@@ -23,7 +25,7 @@ type Bingo struct {
 }
 
 func newBingo(players []PlayerID) Game {
-	g := &Bingo{Order: players, Cards: map[PlayerID]*bingoCard{}, Bag: rand.Perm(75)}
+	g := &Bingo{ID: gameID(), Order: players, Cards: map[PlayerID]*bingoCard{}, Bag: rand.Perm(75)}
 	for i := range g.Bag {
 		g.Bag[i]++
 	}
@@ -112,8 +114,17 @@ func (g *Bingo) Render(r *Room, p PlayerID) template.HTML {
 		}
 	}
 	c := g.Cards[p]
+	hit := last != 0 && slices.Contains(c.Nums[:], last)
+	sfx := ""
+	switch {
+	case len(fresh) > 0:
+		sfx = "fanfare"
+	case hit:
+		sfx = "blip"
+	}
 	return render("bingo", map[string]any{
-		"R": r, "G": g, "Card": c, "Last": last, "Hit": last != 0 && slices.Contains(c.Nums[:], last),
+		"R": r, "G": g, "Card": c, "Last": last, "Hit": hit,
 		"Fresh": fresh, "YouWon": slices.Contains(fresh, p),
+		"Key": fmt.Sprintf("%s:%d", g.ID, len(g.Drawn)), "Sfx": sfx,
 	})
 }

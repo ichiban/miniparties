@@ -18,14 +18,16 @@ const sfx = (() => {
   const unlock = () => { ctx ??= new AudioContext(); ctx.resume(); };
   addEventListener("pointerdown", unlock);
   addEventListener("keydown", unlock);
-  const play = (notes, type = "square") => {
+  // Each note is [frequency, start, length] in Hz and seconds, with an optional end frequency for a slide.
+  const play = (notes, type = "square", vol = 0.07) => {
     if (!ctx || ctx.state !== "running") return;
     const t0 = ctx.currentTime;
-    for (const [freq, at, len] of notes) {
+    for (const [freq, at, len, to] of notes) {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type;
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.07, t0 + at);
+      o.frequency.setValueAtTime(freq, t0 + at);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + len);
+      g.gain.setValueAtTime(vol, t0 + at);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + at + len);
       o.connect(g).connect(ctx.destination);
       o.start(t0 + at);
@@ -38,13 +40,55 @@ const sfx = (() => {
       play([[523, 0, .14], [659, .14, .14], [784, .28, .14], [1047, .42, .3], [880, .72, .14], [1047, .86, .7]]);
       play([[131, 0, .4], [196, .42, .3], [262, .86, .7]], "triangle");
     },
+    win: () => {
+      play([[784, 0, .1], [988, .1, .1], [1175, .2, .1], [1568, .3, .45]]);
+      play([[196, 0, .2], [294, .3, .45]], "triangle");
+    },
+    lose: () => play([[392, 0, .25], [370, .25, .25], [349, .5, .25], [330, .75, .8, 300]], "triangle", .12),
+    deal: () => play([[2000, 0, .03], [1800, .07, .03], [2000, .14, .03], [1800, .21, .03], [2000, .28, .03]]),
+    card: () => play([[1800, 0, .04, 900]]),
+    pair: () => play([[1319, 0, .06], [1760, .06, .06], [2093, .12, .14]]),
+    turn: () => play([[880, 0, .1], [1175, .12, .22]], "triangle", .12),
+    uhoh: () => play([[523, 0, .16], [415, .2, .35, 392]], "square", .06),
+    reveal: () => play([[440, 0, .18], [523, .18, .18], [659, .36, .18], [831, .54, .5]], "triangle", .12),
+    gong: () => {
+      play([[110, 0, 1.6]], "triangle", .2);
+      play([[220, 0, 1.2], [330, 0, .9]], "sine", .06);
+    },
+    tick: () => play([[1500, 0, .03]], "square", .05),
   };
 })();
+
+// A game view names its latest event in data-sfx-key and the sounds for it in data-sfx.
+// Sounds play once per event, after htmx has removed the previous view. The first view after a page
+// load only records its event, so reloading a page stays quiet and doesn't replay a celebration.
+let lastEvent; // undefined until the first view arrives
+document.addEventListener("htmx:afterSwap", e => {
+  if (e.target.id !== "room") return;
+  const view = e.target.querySelector("[data-sfx-key]");
+  const key = view ? view.dataset.sfxKey : null;
+  if (view && (lastEvent === undefined || key === lastEvent)) {
+    view.classList.add("seen");
+  } else if (view) {
+    view.dataset.sfx.split(" ").filter(Boolean).forEach((name, i) => setTimeout(sfx[name], i * 450));
+    view.querySelectorAll("[data-confetti]").forEach(box => {
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement("i");
+        c.style.left = Math.random() * 100 + "%";
+        c.style.animationDelay = Math.random() * .8 + "s";
+        c.style.background = ["#d83a3a", "#f4c52c", "#36b04a", "#3a5ad8", "#fff"][i % 5];
+        box.append(c);
+      }
+    });
+  }
+  lastEvent = key;
+});
 
 // Countdowns tick locally. At zero the page re-fetches its view, so the server settles the deadline.
 setInterval(() => document.querySelectorAll("[data-until]").forEach(e => {
   const left = Math.ceil((e.dataset.until - Date.now()) / 1000);
   e.textContent = Math.max(0, left) + "s";
+  if ("tick" in e.dataset && left > 0 && left <= 10 && e.dataset.ticked != left) { e.dataset.ticked = left; sfx.tick(); }
   if (left < 0 && !e.dataset.fired && window.refresh) { e.dataset.fired = 1; setTimeout(refresh, 300); }
 }), 250);
 </script>

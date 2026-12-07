@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"html/template"
 	"math/rand/v2"
 	"net/url"
@@ -22,6 +23,7 @@ var wordPairs = [][2]string{
 }
 
 type WordWolf struct {
+	ID       string
 	Order    []PlayerID
 	Wolf     PlayerID
 	Village  string
@@ -39,7 +41,7 @@ func newWordWolf(players []PlayerID) Game {
 		pair[0], pair[1] = pair[1], pair[0]
 	}
 	return &WordWolf{
-		Order: players, Wolf: players[rand.IntN(len(players))],
+		ID: gameID(), Order: players, Wolf: players[rand.IntN(len(players))],
 		Village: pair[0], WolfWord: pair[1],
 		VoteAt: time.Now().Add(talkTime), Votes: map[PlayerID]PlayerID{},
 	}
@@ -137,7 +139,29 @@ func (g *WordWolf) Top() (top PlayerID, tied bool) {
 }
 
 func (g *WordWolf) Render(r *Room, p PlayerID) template.HTML {
+	key, sfx := g.sounds(p, time.Now())
 	return render("wordwolf", map[string]any{
 		"R": r, "G": g, "Me": p, "Word": g.Word(p), "Voting": g.Voting(time.Now()), "MyVote": g.Votes[p],
+		"Key": key, "Sfx": sfx,
 	})
+}
+
+// sounds names the latest event and the effect player p hears for it.
+func (g *WordWolf) sounds(p PlayerID, now time.Time) (key, sfx string) {
+	switch {
+	case g.Finished:
+		if g.Winner == "" {
+			return g.ID + ":end", "lose"
+		}
+		if (g.Winner == "wolf") == (p == g.Wolf) {
+			return g.ID + ":end", "win"
+		}
+		return g.ID + ":end", "lose"
+	case !g.Voting(now):
+		return g.ID + ":talk", "reveal"
+	case len(g.Votes) == 0:
+		return g.ID + ":vote", "gong"
+	default:
+		return fmt.Sprintf("%s:vote:%d", g.ID, len(g.Votes)), "card"
+	}
 }
