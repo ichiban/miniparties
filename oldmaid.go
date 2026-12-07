@@ -37,8 +37,7 @@ type OldMaid struct {
 	Log      string
 	Moves    int      // counts draws and leaves; each one is a new event for the sounds
 	Drawer   PlayerID // who made the last draw, if the last event was a draw
-	Pair     bool     // the last draw made a pair
-	Joker    bool     // the last draw took the joker
+	Pair     bool     // the last draw made a pair; drawing the joker has no sound of its own, so it stays secret
 }
 
 func newOldMaid(players []PlayerID) Game {
@@ -158,7 +157,7 @@ func (g *OldMaid) Leave(p PlayerID) {
 		g.Log = "A player left. Their cards were dealt to the table."
 	}
 	g.Moves++
-	g.Drawer, g.Pair, g.Joker = "", false, false
+	g.Drawer, g.Pair = "", false
 	if turn == p {
 		turn = next
 	}
@@ -188,7 +187,7 @@ func (g *OldMaid) Act(r *Room, p PlayerID, f url.Values) error {
 			g.Log = fmt.Sprintf("%s drew from %s and threw away a pair of %ss!", r.Name(p), r.Name(from), c.RankName())
 		}
 		g.Moves++
-		g.Drawer, g.Pair, g.Joker = p, len(g.Hands[p]) < before, c.Rank == 0
+		g.Drawer, g.Pair = p, len(g.Hands[p]) < before
 		g.settle(from) // the player drawn from draws next, or the next seat with cards
 	}
 	return nil
@@ -214,8 +213,6 @@ func (g *OldMaid) sounds(p PlayerID) string {
 	switch {
 	case g.Moves == 0:
 		s = append(s, "deal")
-	case g.Drawer == p && g.Joker:
-		s = append(s, "uhoh")
 	case g.Pair:
 		s = append(s, "pair")
 	case g.Drawer != "":

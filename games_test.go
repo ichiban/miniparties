@@ -180,8 +180,8 @@ func TestOldMaidSounds(t *testing.T) {
 	if err := g.Act(r, drawer, url.Values{"op": {"draw"}, "card": {"0"}}); err != nil {
 		t.Fatal(err)
 	}
-	if s := g.sounds(drawer); s != "uhoh" {
-		t.Fatalf("drawing the joker: drawer hears %q", s)
+	if s := g.sounds(drawer); s != "card" {
+		t.Fatalf("drawing the joker must sound like any draw, so nobody nearby can tell: drawer hears %q", s)
 	}
 	if s := g.sounds(from); s != "card turn" {
 		t.Fatalf("the player drawn from hears %q", s)

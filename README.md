@@ -105,7 +105,7 @@ Every game plays chiptune sound effects.
 | Game | Sounds |
 | --- | --- |
 | Bingo | A blip when the called number is on your card. A fanfare for everyone when a player gets BINGO. |
-| Old Maid | The deal, each draw, each pair thrown away, and a chime when your turn starts. A warning when you draw the joker. A jingle at the end, sad for the Old Maid. |
+| Old Maid | The deal, each draw, each pair thrown away, and a chime when your turn starts. Drawing the joker sounds like any other draw, so the people around you cannot hear who has it. A jingle at the end, sad for the Old Maid. |
 | Word Wolf | A tune when the words are handed out. A tick for each of the last 10 seconds of the talk, and a gong when the vote opens. A tick for each vote. A jingle at the end that tells you whether your side won. |
 
 Each sound plays once per event. Reloading the page does not replay a sound.
