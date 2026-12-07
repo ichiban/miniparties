@@ -4,7 +4,7 @@ A collection of party games that friends in the same place play on their phones.
 One person creates a room, and everyone else scans its QR code to join.
 There is no app to install and no account to create.
 
-![Three phones: Alice creates a room, Bob and Carol join, Bob starts a kick vote against Carol, and Alice objects.](docs/lobby.gif)
+![Three players' bingo cards mark called numbers until Carol gets BINGO.](docs/bingo.gif)
 
 ## How a party works
 
@@ -57,8 +57,6 @@ When a game ends, any member can select **Next game** to start the first queued 
 | Word Wolf | 3 or more |
 
 ### Bingo
-
-![Three players' bingo cards mark called numbers until Carol gets BINGO.](docs/bingo.gif)
 
 Each player gets a 5 by 5 card.
 The columns are B (1 to 15), I (16 to 30), N (31 to 45), G (46 to 60), and O (61 to 75).
